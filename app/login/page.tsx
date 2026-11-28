@@ -13,12 +13,15 @@ export default function LoginPage() {
     setLoading(true)
     setError('')
     try {
-      const result = await authClient.signIn.social({ provider: 'google', callbackURL: '/login' })
+      const result = await authClient.signIn.social({ provider: 'google', callbackURL: '/' })
       if (result.error) throw result.error
     } catch (error) {
       console.error('[v0] Google OAuth failed:', error)
       setLoading(false)
-      setError('Google লগইন সম্পন্ন করা যায়নি। আবার চেষ্টা করুন।')
+      const errorCode = typeof error === 'object' && error !== null && 'code' in error ? String(error.code) : ''
+      setError(errorCode === 'feature_not_supported'
+        ? 'এই Neon Auth পরিবেশে Google লগইন সক্রিয় নেই। Neon Auth-এর Google provider-এ Client ID ও Secret সেট করুন।'
+        : 'Google লগইন সম্পন্ন করা যায়নি। আবার চেষ্টা করুন।')
     }
   }
 
